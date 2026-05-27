@@ -1,59 +1,28 @@
-# FastBox Delivery System Simulator
+# FastBox Delivery System
 
-A Python logistics simulator for the FastBox fictional delivery company.
-Simulates one day of operations — assigning packages to agents, computing travel distances, and reporting performance.
+A simple Python simulator for a one-day delivery operation.
 
----
+## What it does
 
-## How It Works
+- Reads warehouses, agents, and packages from a JSON file
+- Figures out which agent is closest to each package's warehouse and assigns it to them
+- Simulates the agent going to pick up and then deliver each package
+- Calculates total distance and efficiency for each agent
+- Saves a report and shows who performed best
 
-1. **Load** warehouse, agent, and package data from a JSON file
-2. **Assign** each package to the nearest agent (Euclidean distance from agent → warehouse)
-3. **Simulate** deliveries: agent travels warehouse → destination for each package
-4. **Report** packages delivered, total distance, and efficiency per agent
-5. **Save** results to `report_<input>.json`
-
----
-
-## Usage
+## How to run
 
 ```bash
 python main.py data.json
 ```
 
-Replace `data.json` with any compatible input file (e.g. `test_case_1.json`).
+You can also pass any test case:
 
----
-
-## Input Format
-
-Supports two JSON formats:
-
-**Format A** (dict-based, used by test cases):
-```json
-{
-  "warehouses": { "W1": [0, 0], "W2": [50, 75] },
-  "agents":     { "A1": [5, 5], "A2": [60, 60] },
-  "packages": [
-    { "id": "P1", "warehouse": "W1", "destination": [30, 40] }
-  ]
-}
+```bash
+python main.py test_case_1.json
 ```
 
-**Format B** (list-based, base case format):
-```json
-{
-  "warehouses": [{"id": "W1", "location": [0, 0]}],
-  "agents":     [{"id": "A1", "location": [5, 5]}],
-  "packages":   [{"id": "P1", "warehouse_id": "W1", "destination": [30, 40]}]
-}
-```
-
----
-
-## Output
-
-Report saved to `report_<filename>.json`:
+## What the output looks like
 
 ```json
 {
@@ -64,46 +33,17 @@ Report saved to `report_<filename>.json`:
 }
 ```
 
-**Efficiency** = `total_distance / packages_delivered` — lower is better.
+Efficiency is distance divided by packages — lower means the agent covered less ground per delivery.
 
----
+## Bonus features
 
-## Logic Assumptions
+Inside `main.py` at the bottom, you can turn these on or off:
 
-- **Distance metric**: Euclidean (`sqrt((x2-x1)² + (y2-y1)²)`)
-- **Assignment**: Each package independently goes to the nearest agent by distance from agent's *starting position* to the package's warehouse
-- **Routing**: Agent visits warehouses sequentially in assignment order; position updates after each delivery to the destination
-- **Tie-breaking**: When two agents are equidistant from a warehouse, the alphabetically lower agent ID is preferred (deterministic results)
-- **Best agent**: Agent with the lowest efficiency score (least distance per package); agents with 0 deliveries are excluded
-- **Validation**: Total packages delivered must equal total packages in input
+- `use_delays` — adds a small random delay to each delivery
+- `show_ascii` — prints a rough map of where everyone is
+- `dynamic_agent` — a new agent joins before packages are assigned
+- `export_top_csv` — saves the best agent's stats to a CSV file
 
----
+## No external libraries needed
 
-## Bonus Features
-
-Toggle these in `main.py` inside the `run()` call:
-
-| Feature | Flag | Description |
-|---|---|---|
-| Random delays | `use_delays=True` | Adds 0–5 distance units of delay per package |
-| ASCII map | `show_ascii=True` | Prints a 20×20 grid showing agents, warehouses, destinations |
-| Dynamic agent | `dynamic_agent=True` | New agent joins before assignment, nearest wins |
-| CSV export | `export_top_csv=True` | Saves best agent stats to `top_performer_<file>.csv` |
-
----
-
-## Running All Test Cases
-
-```bash
-for i in $(seq 1 10); do
-  python main.py test_case_$i.json
-done
-```
-
----
-
-## Requirements
-
-No external libraries required — uses only Python standard library (`json`, `math`, `random`, `csv`, `sys`, `os`).
-
-Python 3.7+ recommended.
+Only uses Python's built-in modules. Works with Python 3.7+.
